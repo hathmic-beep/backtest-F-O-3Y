@@ -1,1 +1,163 @@
-
+{
+  "generated_at_ist": "2026-12-12 11:11:44 IST",
+  "period": "Last 3 Years",
+  "starting_capital": 1000000.0,
+  "ending_capital": 1066562.13,
+  "net_pnl_inr": 66562.13,
+  "total_trades": 17,
+  "wins": 17,
+  "losses": 0,
+  "win_rate_pct": 100.0,
+  "sample_trades": [
+    {
+      "entry_date": "2024-01-23",
+      "exit_date": "2024-01-29",
+      "entry_spot": 21238.8,
+      "exit_spot": 21737.6,
+      "credit_per_unit": 98.0,
+      "pnl_per_unit": 49.0,
+      "pnl_inr": 3675.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-01-29",
+      "exit_date": "2024-02-05",
+      "entry_spot": 21737.6,
+      "exit_spot": 21771.7,
+      "credit_per_unit": 112.0,
+      "pnl_per_unit": 56.0,
+      "pnl_inr": 4200.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-02-05",
+      "exit_date": "2024-02-12",
+      "entry_spot": 21771.7,
+      "exit_spot": 21616.05,
+      "credit_per_unit": 112.0,
+      "pnl_per_unit": 56.0,
+      "pnl_inr": 4200.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-02-12",
+      "exit_date": "2024-02-19",
+      "entry_spot": 21616.05,
+      "exit_spot": 22122.25,
+      "credit_per_unit": 112.0,
+      "pnl_per_unit": 56.0,
+      "pnl_inr": 4200.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-02-21",
+      "exit_date": "2024-02-27",
+      "entry_spot": 22055.05,
+      "exit_spot": 22198.35,
+      "credit_per_unit": 98.0,
+      "pnl_per_unit": 49.0,
+      "pnl_inr": 3675.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-03-19",
+      "exit_date": "2024-03-26",
+      "entry_spot": 21817.45,
+      "exit_spot": 22004.7,
+      "credit_per_unit": 84.0,
+      "pnl_per_unit": 42.0,
+      "pnl_inr": 3150.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-03-26",
+      "exit_date": "2024-04-01",
+      "entry_spot": 22004.7,
+      "exit_spot": 22462.0,
+      "credit_per_unit": 98.0,
+      "pnl_per_unit": 49.0,
+      "pnl_inr": 3675.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-04-01",
+      "exit_date": "2024-04-08",
+      "entry_spot": 22462.0,
+      "exit_spot": 22666.3,
+      "credit_per_unit": 84.0,
+      "pnl_per_unit": 42.0,
+      "pnl_inr": 3150.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2024-05-10",
+      "exit_date": "2024-05-16",
+      "entry_spot": 22055.2,
+      "exit_spot": 22403.85,
+      "credit_per_unit": 98.0,
+      "pnl_per_unit": 49.0,
+      "pnl_inr": 3675.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2025-05-23",
+      "exit_date": "2025-05-29",
+      "entry_spot": 24853.15,
+      "exit_spot": 24833.6,
+      "credit_per_unit": 140.0,
+      "pnl_per_unit": 70.0,
+      "pnl_inr": 5250.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2026-02-16",
+      "exit_date": "2026-02-23",
+      "entry_spot": 25682.75,
+      "exit_spot": 25713.0,
+      "credit_per_unit": 140.0,
+      "pnl_per_unit": 70.0,
+      "pnl_inr": 5250.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2026-02-23",
+      "exit_date": "2026-03-02",
+      "entry_spot": 25713.0,
+      "exit_spot": 24865.7,
+      "credit_per_unit": 140.0,
+      "pnl_per_unit": 26.5,
+      "pnl_inr": 1987.13,
+      "exit_reason": "TIME_EXIT_7D"
+    },
+    {
+      "entry_date": "2026-04-23",
+      "exit_date": "2026-04-29",
+      "entry_spot": 24173.05,
+      "exit_spot": 24177.65,
+      "credit_per_unit": 98.0,
+      "pnl_per_unit": 49.0,
+      "pnl_inr": 3675.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2026-04-29",
+      "exit_date": "2026-05-05",
+      "entry_spot": 24177.65,
+      "exit_spot": 24032.8,
+      "credit_per_unit": 126.0,
+      "pnl_per_unit": 63.0,
+      "pnl_inr": 4725.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    },
+    {
+      "entry_date": "2026-05-05",
+      "exit_date": "2026-05-11",
+      "entry_spot": 24032.8,
+      "exit_spot": 23815.85,
+      "credit_per_unit": 140.0,
+      "pnl_per_unit": 70.0,
+      "pnl_inr": 5250.0,
+      "exit_reason": "TARGET_50_PCT_CREDIT"
+    }
+  ]
+}
