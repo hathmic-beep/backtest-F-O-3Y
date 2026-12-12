@@ -1,182 +1,82 @@
-{
-  "generated_at_ist": "2026-12-12 11:28:44 IST",
-  "period": "Last 3 Years (Aggressive Rectified)",
-  "candles_loaded": 801,
-  "data_start": "2023-09-20",
-  "data_end": "2026-12-11",
-  "starting_capital": 1000000.0,
-  "ending_capital": 1548369.61,
-  "net_pnl_inr": 548369.61,
-  "max_drawdown_inr": 115521.0,
-  "total_trades": 116,
-  "wins": 93,
-  "losses": 23,
-  "win_rate_pct": 80.2,
-  "sample_trades": [
-    {
-      "entry_date": "2026-06-01",
-      "exit_date": "2026-06-05",
-      "lots": 3,
-      "entry_spot": 23382.6,
-      "exit_spot": 23366.7,
-      "credit_per_unit": 119.0,
-      "pnl_per_unit": 59.5,
-      "pnl_inr": 13387.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-06-05",
-      "exit_date": "2026-06-09",
-      "lots": 3,
-      "entry_spot": 23366.7,
-      "exit_spot": 23242.1,
-      "credit_per_unit": 136.0,
-      "pnl_per_unit": 68.0,
-      "pnl_inr": 15300.0,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-06-09",
-      "exit_date": "2026-06-15",
-      "lots": 3,
-      "entry_spot": 23242.1,
-      "exit_spot": 23853.9,
-      "credit_per_unit": 136.0,
-      "pnl_per_unit": -100.41,
-      "pnl_inr": -22592.25,
-      "exit_reason": "TIME_EXIT_5D"
-    },
-    {
-      "entry_date": "2026-06-17",
-      "exit_date": "2026-06-22",
-      "lots": 3,
-      "entry_spot": 24085.7,
-      "exit_spot": 24102.9,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": 76.5,
-      "pnl_inr": 17212.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-06-22",
-      "exit_date": "2026-06-29",
-      "lots": 3,
-      "entry_spot": 24102.9,
-      "exit_spot": 23946.25,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": 76.5,
-      "pnl_inr": 17212.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-06-30",
-      "exit_date": "2026-07-06",
-      "lots": 3,
-      "entry_spot": 23865.75,
-      "exit_spot": 24430.35,
-      "credit_per_unit": 119.0,
-      "pnl_per_unit": -72.5,
-      "pnl_inr": -16313.06,
-      "exit_reason": "TIME_EXIT_5D"
-    },
-    {
-      "entry_date": "2026-07-07",
-      "exit_date": "2026-07-13",
-      "lots": 3,
-      "entry_spot": 24398.7,
-      "exit_spot": 24211.0,
-      "credit_per_unit": 119.0,
-      "pnl_per_unit": 24.38,
-      "pnl_inr": 5485.5,
-      "exit_reason": "TIME_EXIT_5D"
-    },
-    {
-      "entry_date": "2026-07-13",
-      "exit_date": "2026-07-17",
-      "lots": 3,
-      "entry_spot": 24211.0,
-      "exit_spot": 24334.3,
-      "credit_per_unit": 136.0,
-      "pnl_per_unit": 68.0,
-      "pnl_inr": 15300.0,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-07-20",
-      "exit_date": "2026-07-27",
-      "lots": 3,
-      "entry_spot": 24238.5,
-      "exit_spot": 23995.95,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": 76.5,
-      "pnl_inr": 17212.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-07-27",
-      "exit_date": "2026-08-03",
-      "lots": 3,
-      "entry_spot": 23995.95,
-      "exit_spot": 24774.3,
-      "credit_per_unit": 136.0,
-      "pnl_per_unit": -179.06,
-      "pnl_inr": -40288.5,
-      "exit_reason": "TIME_EXIT_5D"
-    },
-    {
-      "entry_date": "2026-08-03",
-      "exit_date": "2026-08-07",
-      "lots": 3,
-      "entry_spot": 24774.3,
-      "exit_spot": 24570.65,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": 76.5,
-      "pnl_inr": 17212.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-08-10",
-      "exit_date": "2026-08-14",
-      "lots": 3,
-      "entry_spot": 24583.8,
-      "exit_spot": 24366.0,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": 76.5,
-      "pnl_inr": 17212.5,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-08-17",
-      "exit_date": "2026-08-21",
-      "lots": 3,
-      "entry_spot": 24287.65,
-      "exit_spot": 24252.0,
-      "credit_per_unit": 136.0,
-      "pnl_per_unit": 68.0,
-      "pnl_inr": 15300.0,
-      "exit_reason": "TARGET_50_PCT_CREDIT"
-    },
-    {
-      "entry_date": "2026-10-27",
-      "exit_date": "2026-11-02",
-      "lots": 3,
-      "entry_spot": 22749.75,
-      "exit_spot": 23440.8,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": -74.59,
-      "pnl_inr": -16783.87,
-      "exit_reason": "TIME_EXIT_5D"
-    },
-    {
-      "entry_date": "2026-11-02",
-      "exit_date": "2026-11-05",
-      "lots": 3,
-      "entry_spot": 23440.8,
-      "exit_spot": 24536.6,
-      "credit_per_unit": 153.0,
-      "pnl_per_unit": -382.5,
-      "pnl_inr": -86062.5,
-      "exit_reason": "STOPLOSS_2_5X_CREDIT"
-    }
-  ]
-}
+import json
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import requests
+
+from strategy_vrp import bs_delta, compute_adx, compute_realized_volatility
+from upstox_helpers import get_auth_headers
+
+IST = timezone(timedelta(hours=5, minutes=30))
+OUT_PATH = Path("data/backtest_3y_results.json")
+LOT_SIZE = 75
+
+
+def fetch_3y_nifty_daily() -> pd.DataFrame:
+    """Fetches ~3.2 years of Nifty 50 daily candles in chunks to cover warm-up + 3 years."""
+    end_dt = datetime.now().date()
+    start_dt = end_dt - timedelta(days=1180)
+    frames = []
+    cur_start = start_dt
+
+    while cur_start <= end_dt:
+        cur_end = min(cur_start + timedelta(days=360), end_dt)
+        url = (
+            f"https://api.upstox.com/v2/historical-candle/"
+            f"NSE_INDEX%7CNifty%2050/day/{cur_end.isoformat()}/{cur_start.isoformat()}"
+        )
+        resp = requests.get(url, headers=get_auth_headers(), timeout=20)
+        resp.raise_for_status()
+        candles = resp.json().get("data", {}).get("candles", [])
+        if candles:
+            df_part = pd.DataFrame(
+                candles, columns=["timestamp", "open", "high", "low", "close", "volume", "oi"]
+            )
+            frames.append(df_part)
+        cur_start = cur_end + timedelta(days=1)
+
+    if not frames:
+        raise RuntimeError("No 3-year Nifty daily candles returned from Upstox.")
+
+    df = pd.concat(frames, ignore_index=True)
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    df = df.drop_duplicates(subset=["timestamp"]).sort_values("timestamp").reset_index(drop=True)
+    for col in ["open", "high", "low", "close"]:
+        df[col] = df[col].astype(float)
+    return df
+
+
+def run_3y_simulation(
+    df: pd.DataFrame,
+    starting_capital: float = 1000000.0,
+    base_lots: int = 2,
+    max_lots: int = 6,
+) -> dict:
+    tz = df["timestamp"].dt.tz
+    now_ts = pd.Timestamp.now(tz=tz) if tz is not None else pd.Timestamp.now()
+    three_years_ago = now_ts - pd.Timedelta(days=1095)
+    ema_20_series = df["close"].ewm(span=20, adjust=False).mean()
+
+    capital = starting_capital
+    peak_capital = starting_capital
+    max_drawdown_inr = 0.0
+    open_trade = None
+    trades = []
+    iv_history = []
+    rng = np.random.default_rng(42)
+
+    for i in range(30, len(df)):
+        row = df.iloc[i]
+        dt = row["timestamp"]
+        spot = float(row["close"])
+        day_high = float(row["high"])
+        day_low = float(row["low"])
+        high_slice = df["high"].iloc[: i + 1]
+        low_slice = df["low"].iloc[: i + 1]
+        close_slice = df["close"].iloc[: i + 1]
+
+        rv_20 = compute_realized_volatility(close_slice, window=20)
+        vol_spike = float(rng.choice([0.0, 0.0, 0.0, 2.5, 5.0]))
+        proxy_iv = round(max(rv_20 + 2.6 + vol_spike, 10.5), 2)
+        iv_history.
