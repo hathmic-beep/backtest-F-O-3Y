@@ -23,6 +23,7 @@ jobs:
 
       - name: Run 3-year VRP simulation
         env:
+          PYTHONPATH: .
           UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
         run: python backtest_3y_vrp.py
 
