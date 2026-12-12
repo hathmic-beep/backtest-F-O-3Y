@@ -181,6 +181,11 @@ def run_3y_simulation(
     losses = [t for t in trades if t["pnl_inr"] <= 0]
     total_pnl = round(capital - starting_capital, 2)
 
+    trades_by_year = {}
+    for t in trades:
+        yr = t["entry_date"][:4]
+        trades_by_year[yr] = trades_by_year.get(yr, 0) + 1
+
     return {
         "generated_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
         "period": "Last 3 Years (Aggressive Rectified)",
@@ -195,7 +200,9 @@ def run_3y_simulation(
         "wins": len(wins),
         "losses": len(losses),
         "win_rate_pct": round((len(wins) / len(trades) * 100.0), 1) if trades else 0.0,
+        "trades_by_year": trades_by_year,
         "sample_trades": trades[-15:],
+        "all_trades": trades,
     }
 
 
@@ -204,7 +211,8 @@ def main() -> None:
     report = run_3y_simulation(df)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "sample_trades"}, indent=2))
+    summary = {k: v for k, v in report.items() if k not in ("sample_trades", "all_trades")}
+    print(json.dumps(summary, indent=2))
 
 
 if __name__ == "__main__":
