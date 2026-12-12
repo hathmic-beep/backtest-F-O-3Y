@@ -1,12 +1,11 @@
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-import numpy as np
 import pandas as pd
+import requests
 
 from strategy_vrp import bs_delta, compute_adx, compute_realized_volatility
 from upstox_helpers import get_auth_headers
-import requests
 
 IST = timezone(timedelta(hours=5, minutes=30))
 OUT_PATH = Path("data/backtest_3y_results.json")
@@ -65,19 +64,16 @@ def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lot
         close_slice = df["close"].iloc[: i + 1]
 
         rv_20 = compute_realized_volatility(close_slice, window=20)
-        # Proxy IV for historical simulation when historical option-chain IV isn't stored
         proxy_iv = round(max(rv_20 + 4.2, 11.0), 2)
         iv_history.append(proxy_iv)
         iv_window = iv_history[-252:]
 
-        # Manage open condor (7-day holding window, 50% credit target, 2x credit stop-loss)
         if open_trade is not None:
             days_held = (dt - open_trade["entry_dt"]).days
             spot_move = abs(spot - open_trade["entry_spot"])
             wing_width = open_trade["wing_width"]
             credit = open_trade["credit_per_unit"]
 
-            # Approximate MTM decay with time and spot drift toward short strike
             time_decay_ratio = min(days_held / 7.0, 1.0)
             breach_penalty = max(0.0, (spot_move - open_trade["short_distance"]) * 0.35)
             est_pnl_unit = (credit * 0.65 * time_decay_ratio) - breach_penalty
@@ -108,7 +104,6 @@ def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lot
                 })
                 open_trade = None
 
-        # Only evaluate new entries inside the last 3 years
         if dt < three_years_ago or open_trade is not None:
             continue
 
@@ -120,7 +115,6 @@ def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lot
         dist_pct = abs(spot - ema_20) / ema_20 * 100.0
 
         if vrp_spread >= 3.5 and iv_rank >= 50.0 and adx_14 < 25.0 and dist_pct <= 1.5:
-            # Round strikes to nearest 50
             atm_strike = round(spot / 50) * 50
             strikes = [atm_strike + 50 * k for k in range(-12, 13)]
             calls = {k: abs(bs_delta(spot, k, 7, 0.065, proxy_iv, "CE")) for k in strikes if k > spot}
