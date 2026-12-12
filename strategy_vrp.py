@@ -28,17 +28,23 @@ def compute_adx(high: pd.Series, low: pd.Series, close: pd.Series, period: int =
     up_move = high.diff()
     down_move = -low.diff()
 
-    plus_dm = np.where((up_move > down_move) & (up_move > 0), up_move, 0.0)
-    minus_dm = np.where((down_move > up_move) & (down_move > 0), down_move, 0.0)
+    plus_dm = pd.Series(
+        np.where((up_move > down_move) & (up_move > 0), up_move, 0.0),
+        index=close.index,
+    )
+    minus_dm = pd.Series(
+        np.where((down_move > up_move) & (down_move > 0), down_move, 0.0),
+        index=close.index,
+    )
 
     tr1 = high - low
     tr2 = (high - close.shift(1)).abs()
     tr3 = (low - close.shift(1)).abs()
     tr = pd.concat([tr1, tr2, tr3], axis=1).max(axis=1)
 
-    atr = pd.Series(tr).rolling(period).mean()
-    plus_di = 100.0 * pd.Series(plus_dm).rolling(period).mean() / atr
-    minus_di = 100.0 * pd.Series(minus_dm).rolling(period).mean() / atr
+    atr = tr.rolling(period).mean().replace(0, np.nan)
+    plus_di = 100.0 * plus_dm.rolling(period).mean() / atr
+    minus_di = 100.0 * minus_dm.rolling(period).mean() / atr
     dx = 100.0 * (plus_di - minus_di).abs() / (plus_di + minus_di).replace(0, np.nan)
     adx = dx.rolling(period).mean().dropna()
     return float(adx.iloc[-1]) if not adx.empty else 50.0
