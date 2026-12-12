@@ -116,30 +116,38 @@ def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lot
 
         if vrp_spread >= 3.5 and iv_rank >= 50.0 and adx_14 < 25.0 and dist_pct <= 1.5:
             atm_strike = round(spot / 50) * 50
-            strikes = [atm_strike + 50 * k for k in range(-12, 13)]
+            strikes = [atm_strike + 50 * k for k in range(-25, 26)]
             calls = {k: abs(bs_delta(spot, k, 7, 0.065, proxy_iv, "CE")) for k in strikes if k > spot}
             puts = {k: abs(bs_delta(spot, k, 7, 0.065, proxy_iv, "PE")) for k in strikes if k < spot}
-            if len(calls) >= 2 and len(puts) >= 2:
-                s_ce = min(calls, key=lambda k: abs(calls[k] - 0.16))
-                b_ce = min([k for k in calls if k > s_ce], key=lambda k: abs(calls[k] - 0.05))
-                s_pe = min(puts, key=lambda k: abs(puts[k] - 0.16))
-                b_pe = min([k for k in puts if k < s_pe], key=lambda k: abs(puts[k] - 0.05))
+            if len(calls) < 2 or len(puts) < 2:
+                continue
 
-                wing_width = float(max(b_ce - s_ce, s_pe - b_pe))
-                credit_per_unit = round(0.28 * wing_width, 2)
-                short_distance = float(min(s_ce - spot, spot - s_pe))
+            s_ce = min(calls, key=lambda k: abs(calls[k] - 0.16))
+            higher_calls = [k for k in calls if k > s_ce]
+            s_pe = min(puts, key=lambda k: abs(puts[k] - 0.16))
+            lower_puts = [k for k in puts if k < s_pe]
 
-                open_trade = {
-                    "entry_dt": dt,
-                    "entry_spot": spot,
-                    "sell_ce": s_ce,
-                    "buy_ce": b_ce,
-                    "sell_pe": s_pe,
-                    "buy_pe": b_pe,
-                    "wing_width": wing_width,
-                    "short_distance": short_distance,
-                    "credit_per_unit": credit_per_unit,
-                }
+            if not higher_calls or not lower_puts:
+                continue
+
+            b_ce = min(higher_calls, key=lambda k: abs(calls[k] - 0.05))
+            b_pe = min(lower_puts, key=lambda k: abs(puts[k] - 0.05))
+
+            wing_width = float(max(b_ce - s_ce, s_pe - b_pe))
+            credit_per_unit = round(0.28 * wing_width, 2)
+            short_distance = float(min(s_ce - spot, spot - s_pe))
+
+            open_trade = {
+                "entry_dt": dt,
+                "entry_spot": spot,
+                "sell_ce": s_ce,
+                "buy_ce": b_ce,
+                "sell_pe": s_pe,
+                "buy_pe": b_pe,
+                "wing_width": wing_width,
+                "short_distance": short_distance,
+                "credit_per_unit": credit_per_unit,
+            }
 
     wins = [t for t in trades if t["pnl_inr"] > 0]
     losses = [t for t in trades if t["pnl_inr"] <= 0]
