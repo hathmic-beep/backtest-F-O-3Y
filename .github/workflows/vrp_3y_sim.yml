@@ -1,0 +1,38 @@
+name: VRP 3-Year Paper Simulation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  simulate-3y:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install requests pandas numpy scipy
+
+      - name: Run 3-year VRP simulation
+        env:
+          UPSTOX_ACCESS_TOKEN: ${{ secrets.UPSTOX_ACCESS_TOKEN }}
+        run: python backtest_3y_vrp.py
+
+      - name: Save 3-year results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/backtest_3y_results.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Save 3-year VRP simulation results"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi
