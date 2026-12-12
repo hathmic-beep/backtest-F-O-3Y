@@ -53,7 +53,9 @@ def run_3y_simulation(
     base_lots: int = 2,
     max_lots: int = 6,
 ) -> dict:
-    three_years_ago = pd.Timestamp.now(tz=df["timestamp"].dt.tz) - pd.Timedelta(days=1095)
+    tz = df["timestamp"].dt.tz
+    now_ts = pd.Timestamp.now(tz=tz) if tz is not None else pd.Timestamp.now()
+    three_years_ago = now_ts - pd.Timedelta(days=1095)
     ema_20_series = df["close"].ewm(span=20, adjust=False).mean()
 
     capital = starting_capital
@@ -137,7 +139,7 @@ def run_3y_simulation(
         ema_20 = float(ema_20_series.iloc[i])
         dist_pct = abs(spot - ema_20) / ema_20 * 100.0
 
-        if vrp_spread >= 1.8 and iv_rank >= 30.0 and adx_14 < 32.0 and dist_pct <= 2.5:
+        if vrp_spread >= 1.5 and iv_rank >= 20.0 and adx_14 < 38.0 and dist_pct <= 4.0:
             atm_strike = round(spot / 50) * 50
             strikes = [atm_strike + 50 * k for k in range(-25, 26)]
             calls = {k: abs(bs_delta(spot, k, 5, 0.065, proxy_iv, "CE")) for k in strikes if k > spot}
@@ -181,7 +183,10 @@ def run_3y_simulation(
 
     return {
         "generated_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
-        "period": "Last 3 Years (Aggressive)",
+        "period": "Last 3 Years (Aggressive Rectified)",
+        "candles_loaded": int(len(df)),
+        "data_start": str(df["timestamp"].iloc[0].date()),
+        "data_end": str(df["timestamp"].iloc[-1].date()),
         "starting_capital": starting_capital,
         "ending_capital": capital,
         "net_pnl_inr": total_pnl,
