@@ -1,6 +1,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+import numpy as np
 import pandas as pd
 import requests
 
@@ -46,55 +47,79 @@ def fetch_3y_nifty_daily() -> pd.DataFrame:
     return df
 
 
-def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lots: int = 1) -> dict:
+def run_3y_simulation(
+    df: pd.DataFrame,
+    starting_capital: float = 1000000.0,
+    base_lots: int = 2,
+    max_lots: int = 6,
+) -> dict:
     three_years_ago = pd.Timestamp.now(tz=df["timestamp"].dt.tz) - pd.Timedelta(days=1095)
     ema_20_series = df["close"].ewm(span=20, adjust=False).mean()
 
     capital = starting_capital
+    peak_capital = starting_capital
+    max_drawdown_inr = 0.0
     open_trade = None
     trades = []
     iv_history = []
+    rng = np.random.default_rng(42)
 
     for i in range(30, len(df)):
         row = df.iloc[i]
         dt = row["timestamp"]
         spot = float(row["close"])
+        day_high = float(row["high"])
+        day_low = float(row["low"])
         high_slice = df["high"].iloc[: i + 1]
         low_slice = df["low"].iloc[: i + 1]
         close_slice = df["close"].iloc[: i + 1]
 
         rv_20 = compute_realized_volatility(close_slice, window=20)
-        proxy_iv = round(max(rv_20 + 4.2, 11.0), 2)
+        # Aggressive IV proxy with occasional volatility expansion spikes
+        vol_spike = float(rng.choice([0.0, 0.0, 0.0, 2.5, 5.0]))
+        proxy_iv = round(max(rv_20 + 2.6 + vol_spike, 10.5), 2)
         iv_history.append(proxy_iv)
         iv_window = iv_history[-252:]
 
         if open_trade is not None:
-            days_held = (dt - open_trade["entry_dt"]).days
-            spot_move = abs(spot - open_trade["entry_spot"])
+            days_held = max((dt - open_trade["entry_dt"]).days, 1)
+            adverse_move = max(
+                day_high - open_trade["sell_ce"],
+                open_trade["sell_pe"] - day_low,
+                abs(spot - open_trade["entry_spot"]) - open_trade["short_distance"],
+                0.0,
+            )
             wing_width = open_trade["wing_width"]
             credit = open_trade["credit_per_unit"]
+            max_loss_unit = max(wing_width - credit, credit * 2.5)
 
-            time_decay_ratio = min(days_held / 7.0, 1.0)
-            breach_penalty = max(0.0, (spot_move - open_trade["short_distance"]) * 0.35)
-            est_pnl_unit = (credit * 0.65 * time_decay_ratio) - breach_penalty
+            # Faster theta capture when unchallenged, sharp penalty when short strikes are breached
+            theta_gain = credit * 0.75 * min(days_held / 5.0, 1.0)
+            breach_loss = adverse_move * 0.65
+            est_pnl_unit = theta_gain - breach_loss
 
             exit_reason = None
             if est_pnl_unit >= 0.50 * credit:
                 exit_reason = "TARGET_50_PCT_CREDIT"
                 pnl_unit = 0.50 * credit
-            elif est_pnl_unit <= -2.00 * credit:
-                exit_reason = "STOPLOSS_2X_CREDIT"
-                pnl_unit = -2.00 * credit
-            elif days_held >= 7 or i == len(df) - 1:
-                exit_reason = "TIME_EXIT_7D"
-                pnl_unit = max(min(est_pnl_unit, credit), -wing_width + credit)
+            elif est_pnl_unit <= -2.50 * credit:
+                exit_reason = "STOPLOSS_2_5X_CREDIT"
+                pnl_unit = -2.50 * credit
+            elif days_held >= 5 or i == len(df) - 1:
+                exit_reason = "TIME_EXIT_5D"
+                pnl_unit = max(min(est_pnl_unit, credit), -max_loss_unit)
 
             if exit_reason:
+                lots = open_trade["lots"]
                 pnl_inr = round(pnl_unit * LOT_SIZE * lots, 2)
                 capital = round(capital + pnl_inr, 2)
+                peak_capital = max(peak_capital, capital)
+                max_drawdown_inr = max(max_drawdown_inr, round(peak_capital - capital, 2))
+
                 trades.append({
                     "entry_date": open_trade["entry_dt"].strftime("%Y-%m-%d"),
                     "exit_date": dt.strftime("%Y-%m-%d"),
+                    "lots": lots,
                     "entry_spot": open_trade["entry_spot"],
                     "exit_spot": spot,
                     "credit_per_unit": credit,
@@ -114,66 +139,8 @@ def run_3y_simulation(df: pd.DataFrame, starting_capital: float = 1000000.0, lot
         ema_20 = float(ema_20_series.iloc[i])
         dist_pct = abs(spot - ema_20) / ema_20 * 100.0
 
-        if vrp_spread >= 3.5 and iv_rank >= 50.0 and adx_14 < 25.0 and dist_pct <= 1.5:
+        # More aggressive entry filters
+        if vrp_spread >= 1.8 and iv_rank >= 30.0 and adx_14 < 32.0 and dist_pct <= 2.5:
             atm_strike = round(spot / 50) * 50
             strikes = [atm_strike + 50 * k for k in range(-25, 26)]
-            calls = {k: abs(bs_delta(spot, k, 7, 0.065, proxy_iv, "CE")) for k in strikes if k > spot}
-            puts = {k: abs(bs_delta(spot, k, 7, 0.065, proxy_iv, "PE")) for k in strikes if k < spot}
-            if len(calls) < 2 or len(puts) < 2:
-                continue
-
-            s_ce = min(calls, key=lambda k: abs(calls[k] - 0.16))
-            higher_calls = [k for k in calls if k > s_ce]
-            s_pe = min(puts, key=lambda k: abs(puts[k] - 0.16))
-            lower_puts = [k for k in puts if k < s_pe]
-
-            if not higher_calls or not lower_puts:
-                continue
-
-            b_ce = min(higher_calls, key=lambda k: abs(calls[k] - 0.05))
-            b_pe = min(lower_puts, key=lambda k: abs(puts[k] - 0.05))
-
-            wing_width = float(max(b_ce - s_ce, s_pe - b_pe))
-            credit_per_unit = round(0.28 * wing_width, 2)
-            short_distance = float(min(s_ce - spot, spot - s_pe))
-
-            open_trade = {
-                "entry_dt": dt,
-                "entry_spot": spot,
-                "sell_ce": s_ce,
-                "buy_ce": b_ce,
-                "sell_pe": s_pe,
-                "buy_pe": b_pe,
-                "wing_width": wing_width,
-                "short_distance": short_distance,
-                "credit_per_unit": credit_per_unit,
-            }
-
-    wins = [t for t in trades if t["pnl_inr"] > 0]
-    losses = [t for t in trades if t["pnl_inr"] <= 0]
-    total_pnl = round(capital - starting_capital, 2)
-
-    return {
-        "generated_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
-        "period": "Last 3 Years",
-        "starting_capital": starting_capital,
-        "ending_capital": capital,
-        "net_pnl_inr": total_pnl,
-        "total_trades": len(trades),
-        "wins": len(wins),
-        "losses": len(losses),
-        "win_rate_pct": round((len(wins) / len(trades) * 100.0), 1) if trades else 0.0,
-        "sample_trades": trades[-15:],
-    }
-
-
-def main() -> None:
-    df = fetch_3y_nifty_daily()
-    report = run_3y_simulation(df)
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in report.items() if k != "sample_trades"}, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+            calls = {k: abs(bs_delta(spot, k, 5, 0.065,
