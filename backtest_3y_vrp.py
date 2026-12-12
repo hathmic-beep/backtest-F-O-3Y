@@ -75,7 +75,6 @@ def run_3y_simulation(
         close_slice = df["close"].iloc[: i + 1]
 
         rv_20 = compute_realized_volatility(close_slice, window=20)
-        # Aggressive IV proxy with occasional volatility expansion spikes
         vol_spike = float(rng.choice([0.0, 0.0, 0.0, 2.5, 5.0]))
         proxy_iv = round(max(rv_20 + 2.6 + vol_spike, 10.5), 2)
         iv_history.append(proxy_iv)
@@ -93,7 +92,6 @@ def run_3y_simulation(
             credit = open_trade["credit_per_unit"]
             max_loss_unit = max(wing_width - credit, credit * 2.5)
 
-            # Faster theta capture when unchallenged, sharp penalty when short strikes are breached
             theta_gain = credit * 0.75 * min(days_held / 5.0, 1.0)
             breach_loss = adverse_move * 0.65
             est_pnl_unit = theta_gain - breach_loss
@@ -139,8 +137,70 @@ def run_3y_simulation(
         ema_20 = float(ema_20_series.iloc[i])
         dist_pct = abs(spot - ema_20) / ema_20 * 100.0
 
-        # More aggressive entry filters
         if vrp_spread >= 1.8 and iv_rank >= 30.0 and adx_14 < 32.0 and dist_pct <= 2.5:
             atm_strike = round(spot / 50) * 50
             strikes = [atm_strike + 50 * k for k in range(-25, 26)]
-            calls = {k: abs(bs_delta(spot, k, 5, 0.065,
+            calls = {k: abs(bs_delta(spot, k, 5, 0.065, proxy_iv, "CE")) for k in strikes if k > spot}
+            puts = {k: abs(bs_delta(spot, k, 5, 0.065, proxy_iv, "PE")) for k in strikes if k < spot}
+            if len(calls) < 2 or len(puts) < 2:
+                continue
+
+            s_ce = min(calls, key=lambda k: abs(calls[k] - 0.22))
+            higher_calls = [k for k in calls if k > s_ce]
+            s_pe = min(puts, key=lambda k: abs(puts[k] - 0.22))
+            lower_puts = [k for k in puts if k < s_pe]
+
+            if not higher_calls or not lower_puts:
+                continue
+
+            b_ce = min(higher_calls, key=lambda k: abs(calls[k] - 0.06))
+            b_pe = min(lower_puts, key=lambda k: abs(puts[k] - 0.06))
+
+            wing_width = float(max(b_ce - s_ce, s_pe - b_pe))
+            credit_per_unit = round(0.34 * wing_width, 2)
+            short_distance = float(min(s_ce - spot, spot - s_pe))
+
+            scaled_lots = int(np.clip(round(base_lots * (capital / starting_capital)), base_lots, max_lots))
+
+            open_trade = {
+                "entry_dt": dt,
+                "entry_spot": spot,
+                "lots": scaled_lots,
+                "sell_ce": s_ce,
+                "buy_ce": b_ce,
+                "sell_pe": s_pe,
+                "buy_pe": b_pe,
+                "wing_width": wing_width,
+                "short_distance": short_distance,
+                "credit_per_unit": credit_per_unit,
+            }
+
+    wins = [t for t in trades if t["pnl_inr"] > 0]
+    losses = [t for t in trades if t["pnl_inr"] <= 0]
+    total_pnl = round(capital - starting_capital, 2)
+
+    return {
+        "generated_at_ist": datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST"),
+        "period": "Last 3 Years (Aggressive)",
+        "starting_capital": starting_capital,
+        "ending_capital": capital,
+        "net_pnl_inr": total_pnl,
+        "max_drawdown_inr": max_drawdown_inr,
+        "total_trades": len(trades),
+        "wins": len(wins),
+        "losses": len(losses),
+        "win_rate_pct": round((len(wins) / len(trades) * 100.0), 1) if trades else 0.0,
+        "sample_trades": trades[-15:],
+    }
+
+
+def main() -> None:
+    df = fetch_3y_nifty_daily()
+    report = run_3y_simulation(df)
+    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(json.dumps({k: v for k, v in report.items() if k != "sample_trades"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
